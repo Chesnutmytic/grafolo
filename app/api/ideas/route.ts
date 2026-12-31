@@ -7,12 +7,11 @@ import {
 import {
   findCachedSet,
   findPreviousTitles,
-  getDb,
-  insertActivitySet,
-} from "@/lib/db";
+  incrementRateLimit,
+  saveSet,
+} from "@/lib/memory-store";
 import { getClientIp, hashIp } from "@/lib/ip";
 import { generateIdeas } from "@/lib/llm";
-import { incrementRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,19 +23,10 @@ const deps: IdeasDeps = {
   },
   extractIp: getClientIp,
   hashIp,
-  async incrementRateLimit(ipHash) {
-    return incrementRateLimit(await getDb(), ipHash);
-  },
-  async findCachedSet(cacheKey, ttlDays) {
-    return findCachedSet(await getDb(), cacheKey, ttlDays);
-  },
-  async findPreviousTitles(cacheKey) {
-    return findPreviousTitles(await getDb(), cacheKey);
-  },
-  async saveSet(input) {
-    const id = await insertActivitySet(await getDb(), input);
-    return { id };
-  },
+  incrementRateLimit,
+  findCachedSet,
+  findPreviousTitles,
+  saveSet,
   generate: generateIdeas,
 };
 

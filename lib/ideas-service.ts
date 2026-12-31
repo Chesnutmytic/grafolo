@@ -1,5 +1,5 @@
 import { makeCacheKey } from "./cache-key";
-import type { RateLimitResult } from "./rate-limit";
+import type { RateLimitResult } from "./memory-store";
 import {
   IdeasSchema,
   RequestSchema,

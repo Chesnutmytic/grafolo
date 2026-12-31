@@ -1,6 +1,7 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 
-const DEV_SALT = "bukakelas-dev-lokal";
+// Tanpa IP_HASH_SALT, salt acak per proses: hash tidak bisa dibalik, cukup untuk rate limit in-memory.
+const fallbackSalt = randomBytes(32).toString("hex");
 
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -13,14 +14,6 @@ export function getClientIp(request: Request): string {
 }
 
 export function hashIp(ip: string): string {
-  const salt = process.env.IP_HASH_SALT?.trim();
-
-  if (!salt) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("IP_HASH_SALT wajib diisi di produksi.");
-    }
-    return createHmac("sha256", DEV_SALT).update(ip).digest("hex");
-  }
-
+  const salt = process.env.IP_HASH_SALT?.trim() || fallbackSalt;
   return createHmac("sha256", salt).update(ip).digest("hex");
 }

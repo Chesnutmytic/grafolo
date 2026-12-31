@@ -442,7 +442,7 @@ describe("POST /api/ideas — LLM failures and retry", () => {
     expect(saveSet).not.toHaveBeenCalled();
   });
 
-  it("returns 500 with a generic message when the database fails", async () => {
+  it("returns 500 with a generic message when rate limiting fails", async () => {
     const deps = makeDeps({
       incrementRateLimit: async () => {
         throw new Error("database down: secret connection string");
